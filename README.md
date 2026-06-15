@@ -1,5 +1,7 @@
 # React + ASP NET JWT Auth
 
+![Preview](preview.png)
+
 #### Tech Stacks:
 - **Vite React (Typescript)**
 - **Tailwind CSS**
