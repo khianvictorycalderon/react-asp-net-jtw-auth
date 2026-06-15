@@ -3,7 +3,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 
-namespace YourApp.Extensions;
+namespace backend.Extensions;
 
 public static class JwtExtensions
 {
