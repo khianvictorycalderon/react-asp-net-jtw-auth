@@ -102,14 +102,14 @@ export default function App() {
       {!isAuthenticated ? (
         <button
           onClick={handleAuthenticate}
-          className="px-6 py-2 bg-blue-600 text-white rounded-md"
+          className="cursor-pointer px-6 py-2 bg-blue-600 text-white rounded-md"
         >
           Login
         </button>
       ) : (
         <button
           onClick={handleLogout}
-          className="px-6 py-2 bg-red-600 text-white rounded-md"
+          className="cursor-pointer px-6 py-2 bg-red-600 text-white rounded-md"
         >
           Logout
         </button>
@@ -117,7 +117,7 @@ export default function App() {
 
       <button
         onClick={handleFetchData}
-        className="px-6 py-2 bg-green-600 text-white rounded-md"
+        className="cursor-pointer px-6 py-2 bg-green-600 text-white rounded-md"
       >
         Fetch Data
       </button>
