@@ -22,7 +22,16 @@ export default function App() {
       }
 
     } catch (e: unknown) {
-      console.error(`Fetch failed: ${String(e)}`)
+      console.error(`Fetch failed: ${String(e)}`);
+    }
+  }
+
+  const handleFetchData = async() => {
+    try {
+      const res = await api.get("/api/data");
+      alert(`${res.data.message}`);
+    } catch (e: unknown) {
+      console.error(`Fetch failed: ${String(e)}`);
     }
   }
 
