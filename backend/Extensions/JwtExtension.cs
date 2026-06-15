@@ -7,7 +7,7 @@ namespace backend.Extensions;
 
 public static class JwtExtensions
 {
-    private static readonly byte[] Key = Encoding.UTF8.GetBytes("THIS_IS_SUPER_SECRET_KEY_12345");
+    private static readonly byte[] Key = Encoding.UTF8.GetBytes("THIS_IS_A_SUPER_SECRET_KEY_THAT_IS_AT_LEAST_32_CHARS_LONG_123456");
 
     public static string GenerateToken(string username)
     {
