@@ -26,6 +26,16 @@ export default function App() {
     }
   }
 
+  const handleAuthenticate = async() => {
+    try {
+      await api.post("/api/me");
+      setIsAuthenticated(true);
+    } catch (e: unknown) {
+      console.error(`Authentication failed: ${String(e)}`);
+      setIsAuthenticated(false);
+    }
+  }
+
   const handleFetchData = async() => {
     try {
       const res = await api.get("/api/data");
