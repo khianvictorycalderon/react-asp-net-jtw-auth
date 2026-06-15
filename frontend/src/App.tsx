@@ -2,83 +2,125 @@ import axios from "axios";
 import { useEffect, useState } from "react";
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL
+  baseURL: import.meta.env.VITE_API_URL,
+});
+
+// Attach token automatically
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem("token");
+
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+
+  return config;
 });
 
 export default function App() {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [loading, setLoading] = useState(true);
 
-  // By default, user is not authenticated
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  // HARD CHECK AUTH (safe version)
+  const checkAuth = async () => {
+    const token = localStorage.getItem("token");
 
-  const checkAuth = async() => {
+    if (!token) {
+      setIsAuthenticated(false);
+      setLoading(false);
+      return;
+    }
+
     try {
+      await api.get("/api/me");
+      setIsAuthenticated(true);
+    } catch {
+      localStorage.removeItem("token");
+      setIsAuthenticated(false);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-      const res = await api.get("/api/me");
-      
-      if (res.data.isAuthenticated == true) {
-        setIsAuthenticated(true);
-      } else {
-        console.warn("User is not authenticated");
+  // LOGIN (ONLY WORKS IF BACKEND IS RUNNING)
+  const handleAuthenticate = async () => {
+    try {
+      const res = await api.post("/api/login", {
+        username: "test",
+        password: "test",
+      });
+
+      if (!res.data?.token) {
+        throw new Error("No token returned");
       }
 
-    } catch (e: unknown) {
-      console.error(`Fetch failed: ${String(e)}`);
-    }
-  }
-
-  const handleAuthenticate = async() => {
-    try {
-      await api.post("/api/me");
+      localStorage.setItem("token", res.data.token);
       setIsAuthenticated(true);
-    } catch (e: unknown) {
-      console.error(`Authentication failed: ${String(e)}`);
+    } catch (e) {
+      console.error("Login failed:", e);
+      localStorage.removeItem("token");
       setIsAuthenticated(false);
     }
-  }
+  };
 
-  const handleFetchData = async() => {
+  const handleFetchData = async () => {
     try {
       const res = await api.get("/api/data");
-      alert(`${res.data.message}`);
-    } catch (e: unknown) {
-      console.error(`Fetch failed: ${String(e)}`);
+      alert(res.data.message);
+    } catch (e) {
+      console.error("Fetch failed:", e);
     }
-  }
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    setIsAuthenticated(false);
+  };
 
   useEffect(() => {
     checkAuth();
   }, []);
 
-  return (
-    <div className="flex h-screen w-screen items-center justify-center">
-      <div className="text-center flex flex-col gap-2">
-        <h1 className="text-2xl font-bold">React + ASP NET JWT Auth</h1>
-        
-        <button
-          className={`
-            cursor-pointer
-            px-6 py-2
-            ${isAuthenticated ? "bg-red-600" : "bg-blue-600"} text-white
-            text-xl
-            rounded-md
-          `}
-        >
-          {isAuthenticated ? "Remove Authentication" : "Authenticate"}
-        </button>
-        
-        <button
-          className="
-            cursor-pointer
-            px-6 py-2
-            bg-green-600 text-white
-            text-xl
-            rounded-md
-          "
-        >
-          Fetch Data
-        </button>
-
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        Loading...
       </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col items-center justify-center min-h-screen gap-4">
+      <h1 className="text-2xl font-bold">JWT Auth Test</h1>
+
+      <p>
+        Status:{" "}
+        <span className={isAuthenticated ? "text-green-600" : "text-red-600"}>
+          {isAuthenticated ? "Authenticated" : "Not Authenticated"}
+        </span>
+      </p>
+
+      {!isAuthenticated ? (
+        <button
+          onClick={handleAuthenticate}
+          className="px-6 py-2 bg-blue-600 text-white rounded-md"
+        >
+          Login
+        </button>
+      ) : (
+        <button
+          onClick={handleLogout}
+          className="px-6 py-2 bg-red-600 text-white rounded-md"
+        >
+          Logout
+        </button>
+      )}
+
+      <button
+        onClick={handleFetchData}
+        className="px-6 py-2 bg-green-600 text-white rounded-md"
+      >
+        Fetch Data
+      </button>
     </div>
   );
 }
