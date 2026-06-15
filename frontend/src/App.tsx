@@ -1,25 +1,50 @@
 import axios from "axios";
+import { useEffect, useState } from "react";
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL
 });
 
 export default function App() {
+
+  // By default, user is not authenticated
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+
+  const checkAuth = async() => {
+    try {
+
+      const res = await api.get("/api/me");
+      
+      if (res.data.isAuthenticated == true) {
+        setIsAuthenticated(true);
+      } else {
+        console.warn("User is not authenticated");
+      }
+
+    } catch (e: unknown) {
+      console.error(`Fetch failed: ${String(e)}`)
+    }
+  }
+
+  useEffect(() => {
+    checkAuth();
+  }, []);
+
   return (
     <div className="flex h-screen w-screen items-center justify-center">
       <div className="text-center flex flex-col gap-2">
         <h1 className="text-2xl font-bold">React + ASP NET JWT Auth</h1>
         
         <button
-          className="
+          className={`
             cursor-pointer
             px-6 py-2
-            bg-blue-600 text-white
+            ${isAuthenticated ? "bg-red-600" : "bg-blue-600"} text-white
             text-xl
             rounded-md
-          "
+          `}
         >
-          Authenticate
+          {isAuthenticated ? "Remove Authentication" : "Authenticate"}
         </button>
         
         <button
